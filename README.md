@@ -11,6 +11,7 @@ Plataforma de comercio electrónico full-stack para **Yanet Fashion Store**, una
 - 🏷️ **Promociones** y métodos de pago administrables.
 - 📦 **Gestión de inventario**: reabastecimiento de stock y Kardex de movimientos.
 - 📋 **Flujo de pedidos** con estados: preparación, despacho, entrega y reparto.
+- 🤖 *Chatbot*
 - 📊 **Panel administrativo** para los distintos tipos de roles del personal de la tienda.
 - 🔐 **Autenticación con roles**: `cliente`, `admin`, `almacen`, `logistica`, `despachador`, `repartidor`.
 
