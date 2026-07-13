@@ -1,11 +1,11 @@
-import * as usuariosRepository from '../modules/usuarios/usuarios.repository.js';
+import * as usuariosRepository from '../models/usuarios.model.js';
 import { hashPassword } from '../utils/password.js';
 import pool from './db.js';
 
 export const crearAdminPorDefecto = async () => {
   try {
     // Verificar si ya existe un admin
-    const adminExistente = await usuariosRepository.findByCorreo('admin@aurem.com');
+    const adminExistente = await usuariosRepository.findByCorreo('admin@yanetfashion.com');
 
     if (adminExistente) {
       console.log('✓ Usuario admin ya existe');
@@ -20,7 +20,7 @@ export const crearAdminPorDefecto = async () => {
       apellidos: 'Sistema',
       dni: '12345678',
       telefono: '999999999',
-      correo: 'admin@aurem.com',
+      correo: 'admin@yanetfashion.com',
       password: passwordHasheado,
       rol: 'admin',
       activo: true
@@ -28,7 +28,7 @@ export const crearAdminPorDefecto = async () => {
 
     await usuariosRepository.create(adminData);
     console.log('✓ Usuario admin creado exitosamente');
-    console.log('  Correo: admin@aurem.com');
+    console.log('  Correo: admin@yanetfashion.com');
     console.log('  Password: admin123');
 
   } catch (error) {
@@ -46,10 +46,10 @@ export const crearUsuariosRolesPorDefecto = async () => {
     }
 
     const roles = [
-      { nombre: 'Almacén', apellidos: 'Usuario', dni: '11111111', telefono: '911111111', correo: 'almacen@aurem.com', rol: 'almacen' },
-      { nombre: 'Logística', apellidos: 'Usuario', dni: '22222222', telefono: '922222222', correo: 'logistica@aurem.com', rol: 'logistica' },
-      { nombre: 'Despachador', apellidos: 'Usuario', dni: '33333333', telefono: '933333333', correo: 'despachador@aurem.com', rol: 'despachador' },
-      { nombre: 'Repartidor', apellidos: 'Usuario', dni: '44444444', telefono: '944444444', correo: 'repartidor@aurem.com', rol: 'repartidor' }
+      { nombre: 'Almacén', apellidos: 'Usuario', dni: '11111111', telefono: '911111111', correo: 'almacen@yanetfashion.com', rol: 'almacen' },
+      { nombre: 'Logística', apellidos: 'Usuario', dni: '22222222', telefono: '922222222', correo: 'logistica@yanetfashion.com', rol: 'logistica' },
+      { nombre: 'Despachador', apellidos: 'Usuario', dni: '33333333', telefono: '933333333', correo: 'despachador@yanetfashion.com', rol: 'despachador' },
+      { nombre: 'Repartidor', apellidos: 'Usuario', dni: '44444444', telefono: '944444444', correo: 'repartidor@yanetfashion.com', rol: 'repartidor' }
     ];
 
     const passwordHasheado = await hashPassword('123');

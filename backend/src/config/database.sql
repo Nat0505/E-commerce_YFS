@@ -1,6 +1,6 @@
-CREATE DATABASE IF NOT EXISTS aurem;
+CREATE DATABASE IF NOT EXISTS yanetfashion;
 
-USE aurem;
+USE yanetfashion;
 
 -- =========================
 -- USUARIOS
@@ -225,3 +225,95 @@ CREATE TABLE detalle_reabastecimiento (
   FOREIGN KEY (id_reabastecimiento) REFERENCES reabastecimientos(id) ON DELETE CASCADE,
   FOREIGN KEY (id_variante) REFERENCES variantes_producto(id) ON DELETE RESTRICT
 );
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS sp_kardex$$
+
+CREATE PROCEDURE sp_kardex(
+  IN p_id_variante  INT,
+  IN p_fecha_inicio DATE,
+  IN p_fecha_fin    DATE
+)
+BEGIN
+  DROP TEMPORARY TABLE IF EXISTS tmp_movimientos;
+
+  CREATE TEMPORARY TABLE tmp_movimientos (
+    fecha         DATETIME,
+    tipo          VARCHAR(10),
+    referencia    VARCHAR(80),
+    id_variante   INT,
+    producto      VARCHAR(100),
+    talla         VARCHAR(50),
+    cantidad      INT,
+    precio_unit   DECIMAL(10,2)
+  );
+
+  -- ENTRADAS: reabastecimientos
+  INSERT INTO tmp_movimientos
+    (fecha, tipo, referencia, id_variante, producto, talla, cantidad, precio_unit)
+  SELECT
+    r.fecha,
+    'ENTRADA',
+    CONCAT('Reabastecimiento #', r.id),
+    vp.id,
+    p.nombre,
+    vp.tamano,
+    dr.cantidad,
+    dr.precio_unitario
+  FROM detalle_reabastecimiento dr
+  JOIN reabastecimientos   r  ON dr.id_reabastecimiento = r.id
+  JOIN variantes_producto  vp ON dr.id_variante         = vp.id
+  JOIN productos           p  ON vp.id_producto         = p.id
+  WHERE (p_id_variante IS NULL OR vp.id = p_id_variante)
+    AND (p_fecha_inicio IS NULL OR DATE(r.fecha) >= p_fecha_inicio)
+    AND (p_fecha_fin    IS NULL OR DATE(r.fecha) <= p_fecha_fin);
+
+  -- SALIDAS: detalle de pedidos confirmados
+  INSERT INTO tmp_movimientos
+    (fecha, tipo, referencia, id_variante, producto, talla, cantidad, precio_unit)
+  SELECT
+    ped.fecha,
+    'SALIDA',
+    CONCAT('Pedido #', ped.id),
+    vp.id,
+    p.nombre,
+    vp.tamano,
+    dp.cantidad,
+    dp.precio_unitario
+  FROM detalle_pedido      dp
+  JOIN pedidos             ped ON dp.idPedido    = ped.id
+  JOIN variantes_producto  vp  ON dp.idVariante  = vp.id
+  JOIN productos           p   ON vp.id_producto = p.id
+  WHERE dp.estado = 'confirmado'
+    AND (p_id_variante IS NULL OR vp.id = p_id_variante)
+    AND (p_fecha_inicio IS NULL OR DATE(ped.fecha) >= p_fecha_inicio)
+    AND (p_fecha_fin    IS NULL OR DATE(ped.fecha) <= p_fecha_fin);
+
+  -- Resultado ordenado con saldo acumulado por variante
+  SET @saldo        = 0;
+  SET @last_variant = NULL;
+
+  SELECT
+    fecha,
+    tipo,
+    referencia,
+    id_variante,
+    producto,
+    talla,
+    cantidad,
+    precio_unit,
+    @saldo := IF(
+      @last_variant = id_variante,
+      @saldo + IF(tipo = 'ENTRADA', cantidad, -cantidad),
+      IF(tipo = 'ENTRADA', cantidad, -cantidad)
+    ) AS saldo_acumulado,
+    @last_variant := id_variante AS _v
+  FROM (
+    SELECT * FROM tmp_movimientos
+    ORDER BY id_variante, fecha, tipo DESC
+  ) t;
+
+  DROP TEMPORARY TABLE IF EXISTS tmp_movimientos;
+END$$
+
+DELIMITER ;

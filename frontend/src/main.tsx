@@ -1,47 +1,47 @@
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider } from './controllers/context/AuthContext';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import './index.css'
 
-import ClientLayout from './layouts/ClientLayout'
-import { AuthLayout } from './layouts/AuthLayout'
-import AdminLayout from './layouts/AdminLayout'
+import ClientLayout from './views/layouts/ClientLayout'
+import { AuthLayout } from './views/layouts/AuthLayout'
+import AdminLayout from './views/layouts/AdminLayout'
 
-import NotFound from './pages/NotFound'
+import NotFound from './views/pages/NotFound'
 
-import Login from './pages/auth/Login'
-import Register from './pages/auth/Register'
-
-
-import Home from './pages/Home'
-import About from './pages/About'
-import Orders from './pages/Orders'
-import MisTarjetas from './pages/MisTarjetas'
-import { Profile } from './pages/Profile'
-import Dashboard from './pages/admin/Dashboard'
-import Category from './pages/admin/Category'
-import User from './pages/admin/User'
-import PreparacionPedidos from './pages/PreparacionPedidos'
-import ReabastecerStock from './pages/ReabastecerStock'
-import EntregaTienda from './pages/EntregaTienda'
-import EntregaDomicilio from './pages/EntregaDomicilio'
-import Product from './pages/admin/Product';
-import Variant from './pages/admin/Variant';
-
-import PedidosAdmin from './pages/admin/PedidosAdmin';
-import Kardex from './pages/Kardex';
-import HistorialAlmacen from './pages/HistorialAlmacen';
-import HistorialDespachador from './pages/HistorialDespachador';
-import HistorialRepartidor from './pages/HistorialRepartidor';
+import Login from './views/pages/auth/Login'
+import Register from './views/pages/auth/Register'
 
 
-import MetodosPagoAdmin from './pages/admin/MetodosPagoAdmin';
-import PromotionsAdmin from './pages/admin/PromotionsAdmin';
-import ProtectedRoute from './components/ProtectedRoute';
-import DeliveryZonesAdmin from './pages/admin/DeliveryZonesAdmin';
-import Reportes from './pages/admin/Reportes';
+import Home from './views/pages/Home'
+import About from './views/pages/About'
+import Orders from './views/pages/Orders'
+import MisTarjetas from './views/pages/MisTarjetas'
+import { Profile } from './views/pages/Profile'
+import Dashboard from './views/pages/admin/Dashboard'
+import Category from './views/pages/admin/Category'
+import User from './views/pages/admin/User'
+import PreparacionPedidos from './views/pages/PreparacionPedidos'
+import ReabastecerStock from './views/pages/ReabastecerStock'
+import EntregaTienda from './views/pages/EntregaTienda'
+import EntregaDomicilio from './views/pages/EntregaDomicilio'
+import Product from './views/pages/admin/Product';
+import Variant from './views/pages/admin/Variant';
+
+import PedidosAdmin from './views/pages/admin/PedidosAdmin';
+import Kardex from './views/pages/Kardex';
+import HistorialAlmacen from './views/pages/HistorialAlmacen';
+import HistorialDespachador from './views/pages/HistorialDespachador';
+import HistorialRepartidor from './views/pages/HistorialRepartidor';
+
+
+import MetodosPagoAdmin from './views/pages/admin/MetodosPagoAdmin';
+import PromotionsAdmin from './views/pages/admin/PromotionsAdmin';
+import ProtectedRoute from './views/components/ProtectedRoute';
+import DeliveryZonesAdmin from './views/pages/admin/DeliveryZonesAdmin';
+import Reportes from './views/pages/admin/Reportes';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

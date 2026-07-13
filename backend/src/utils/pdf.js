@@ -7,7 +7,8 @@ const __dirname = path.dirname(__filename);
 
 export async function generarBoletaPdf(pedido) {
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A4', margin: 40 });
+    // Aumentamos ligeramente los márgenes para un aire más editorial y limpio
+    const doc = new PDFDocument({ size: 'A4', margin: 45 });
     const chunks = [];
 
     doc.on('data', (chunk) => chunks.push(chunk));
@@ -15,98 +16,103 @@ export async function generarBoletaPdf(pedido) {
     doc.on('error', reject);
 
     // === ESTILOS ACTUALIZADOS ===
-    const colorPrincipal = '#746964';     // Marrón personalizado solicitado
-    const colorSecundario = '#8D775F';    // Café tierra suave
-    const colorDetalles = '#A89276';      // Arena / Detalles neutros
-    const colorFondoFila = '#FAF3E0';     // Crema sutil para alternar filas
-    const colorTexto = '#2C1E12';         // Texto base espresso profundo
+    const colorPrincipal = '#746964';    // Marrón personalizado solicitado
+    const colorSecundario = '#8D775F';   // Café tierra suave
+    const colorDetalles = '#A89276';     // Arena / Detalles neutros
+    const colorFondoFila = '#FAF3E0';    // Crema sutil para alternar filas
+    const colorTexto = '#2C1E12';        // Texto base espresso profundo
 
-    // === LOGO (CAMBIADO A AUREM) ===
+    // === LOGO (YANET FASHION) ===
     const logoPath = path.join(__dirname, '../assets/');
     try {
-      doc.image(logoPath, 40, 15, { width: 95 });
+      doc.image(logoPath, 45, 25, { width: 95 });
     } catch {
-      // Todo en fuentes SANS (Helvetica-Bold) con el nombre de la marca actualizado
-      doc.font('Helvetica-Bold').fontSize(16).fillColor(colorPrincipal).text('AUREM', 40, 30, { characterSpacing: 2 });
+      // Diseño tipográfico premium para la marca alternativa
+      doc
+        .font('Helvetica-Bold')
+        .fontSize(18)
+        .fillColor(colorPrincipal)
+        .text('YANET FASHION', 45, 30, { characterSpacing: 1.5 });
+      doc
+        .font('Helvetica')
+        .fontSize(7)
+        .fillColor(colorSecundario)
+        .text('ROPA ESTETICA A TU MODA', 47, 49, { characterSpacing: 2 });
     }
 
     // === CABECERA DERECHA ===
     doc
       .font('Helvetica-Bold')
-      .fontSize(14)
+      .fontSize(11)
       .fillColor(colorPrincipal)
-      .text('COMPROBANTE DE COMPRA', 0, 30, { align: 'right', characterSpacing: 1 });
-
-    doc
-      .font('Helvetica')
-      .fontSize(10)
-      .fillColor(colorSecundario)
-      .text(`Nº ${String(pedido.id).padStart(6, '0')}`, { align: 'right' });
-
-    doc
-      .font('Helvetica') // Cambiado a Sans normal para mantener consistencia SANS
-      .fontSize(8)
-      .fillColor(colorTexto)
-      .text(
-        `Fecha de emisión: ${new Date(pedido.fecha).toLocaleDateString('es-PE', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-        })}`,
-        { align: 'right' }
-      );
-
-    doc.moveDown(1.5);
-
-    // === SEPARADOR ===
-    doc
-      .moveTo(40, doc.y)
-      .lineTo(555, doc.y)
-      .strokeColor(colorDetalles)
-      .lineWidth(0.8)
-      .stroke();
-
-    doc.moveDown();
-
-    // === DATOS DEL CLIENTE ===
-    doc.font('Helvetica-Bold').fontSize(10).fillColor(colorPrincipal).text('DETALLES DE RECEPCIÓN', 40);
-    doc.moveDown(0.4);
-
-    doc.font('Helvetica').fontSize(9).fillColor(colorTexto);
-    doc.text(`Cliente: ${pedido.nombre || ''} ${pedido.apellido || ''}`, 40);
-    doc.text(`Dirección de Entrega: ${pedido.direccion || 'N/A'}`, 40);
-    if (pedido.distrito) doc.text(`Distrito: ${pedido.distrito}`, 40);
-
-    doc.moveDown(1.2);
-
-    // === DETALLE DE PRODUCTOS ===
-    doc.font('Helvetica-Bold').fontSize(10).fillColor(colorPrincipal).text('PRENDAS ADQUIRIDAS', 40);
-    doc.moveDown(0.4);
-
-    // === ENCABEZADO DE TABLA ===
-    const tableTop = doc.y;
-
-    doc.rect(40, tableTop, 515, 22).fill(colorPrincipal);
+      .text('COMPROBANTE DE COMPRA', 0, 30, { align: 'right', characterSpacing: 1.5 });
 
     doc
       .font('Helvetica-Bold')
-      .fontSize(8)
-      .fillColor('#FFFFFF')
-      .text('CONCEPTO / PRENDA', 50, tableTop + 7, { characterSpacing: 0.5 })
-      .text('CANT.', 300, tableTop + 7, { width: 40, align: 'center' })
-      .text('PRECIO UNIT.', 360, tableTop + 7, { width: 70, align: 'left' })
-      .text('TOTAL', 455, tableTop + 7, { width: 90, align: 'right' });
+      .fontSize(10)
+      .fillColor(colorSecundario)
+      .text(`Nº ${String(pedido.id).padStart(6, '0')}`, { align: 'right', characterSpacing: 0.5 });
 
-    let y = tableTop + 24;
+    doc.moveDown(4);
+    
+    // Guardar posición para las dos columnas (Info emisión vs Info Cliente)
+    const topInfoY = doc.y;
+
+    // === COLUMNA IZQUIERDA: DATOS DEL CLIENTE ===
+    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(colorPrincipal).text('DETALLES DE RECEPCIÓN', 45, topInfoY, { characterSpacing: 0.5 });
+    doc.moveDown(5);
+    
+    const clientY = doc.y;
+    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(colorTexto).text('Cliente: ', 45, clientY);
+    doc.font('Helvetica').text(`${pedido.nombre || ''} ${pedido.apellido || ''}`, 90, clientY);
+    
+    doc.font('Helvetica-Bold').text('Envío: ', 45, clientY + 13);
+    doc.font('Helvetica').text(`${pedido.direccion || 'N/A'}${pedido.distrito ? ', ' + pedido.distrito : ''}`, 90, clientY + 13, { width: 220 });
+
+    // === COLUMNA DERECHA: FECHA / EMISIÓN ===
+    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(colorPrincipal).text('DETALLES DE EMISIÓN', 380, topInfoY, { characterSpacing: 0.5 });
+    
+    const fechaFormateada = new Date(pedido.fecha).toLocaleDateString('es-PE', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    
+    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(colorTexto).text('Fecha: ', 380, clientY);
+    doc.font('Helvetica').text(fechaFormateada, 425, clientY);
+    doc.font('Helvetica-Bold').text('Moneda: ', 380, clientY + 13);
+    doc.font('Helvetica').text('Soles (S/)', 425, clientY + 13);
+
+    doc.moveDown(4);
+
+    // === DETALLE DE PRODUCTOS ===
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(colorPrincipal).text('PRENDAS ADQUIRIDAS', 45, doc.y, { characterSpacing: 0.5 });
+    doc.moveDown(6);
+
+    // === ENCABEZADO DE TABLA (Estilo minimalista de pasarela) ===
+    const tableTop = doc.y;
+    doc.rect(45, tableTop, 505, 18).fill(colorPrincipal);
+
+    doc
+      .font('Helvetica-Bold')
+      .fontSize(7.5)
+      .fillColor('#FFFFFF')
+      .text('CONCEPTO / PRENDA', 55, tableTop + 5, { characterSpacing: 0.5 })
+      .text('CANT.', 300, tableTop + 5, { width: 40, align: 'center' })
+      .text('PRECIO UNIT.', 360, tableTop + 5, { width: 70, align: 'left' })
+      .text('TOTAL', 455, tableTop + 5, { width: 85, align: 'right' });
+
+    let y = tableTop + 18;
 
     // === ITEMS ===
     pedido.productos.forEach((p, idx) => {
+      // Fondo sutil alternado continuo de lado a lado del contenedor
       if (idx % 2 === 0) {
-        doc.rect(40, y, 515, 22).fill(colorFondoFila);
+        doc.rect(45, y, 505, 24).fill(colorFondoFila);
       } else {
-        doc.rect(40, y, 515, 22).fill('#FDFBF7');
+        doc.rect(45, y, 505, 24).fill('#FDFBF7');
       }
 
       const nombre = `${p.nombreProducto}${p.tamano ? ' — Talla ' + p.tamano : ''}`;
@@ -120,17 +126,18 @@ export async function generarBoletaPdf(pedido) {
       const subtotal = (precioFinal * cantidad).toFixed(2);
       const tieneDescuento = precioFinal < precioOriginal;
 
-      // Nombre
-      doc.font('Helvetica').fillColor(colorTexto).fontSize(8.5);
-      doc.text(nombre, 50, y + 6, { width: 235 });
+      // Nombre Producto
+      doc.font('Helvetica-Bold').fillColor(colorTexto).fontSize(8);
+      doc.text(nombre, 55, y + 8, { width: 235 });
 
       // Cantidad
-      doc.text(String(cantidad), 300, y + 6, { width: 40, align: 'center' });
+      doc.font('Helvetica').fillColor(colorTexto).fontSize(8);
+      doc.text(String(cantidad), 300, y + 8, { width: 40, align: 'center' });
 
-      // Precio Unitario (Mapeado todo con tipografías Sans)
+      // Precio Unitario Estilizado
       if (tieneDescuento) {
-        doc.font('Helvetica').fontSize(7.5).fillColor(colorDetalles);
-        doc.text(`S/ ${precioOriginal.toFixed(2)}`, 360, y + 3);
+        doc.font('Helvetica').fontSize(7).fillColor(colorDetalles);
+        doc.text(`S/ ${precioOriginal.toFixed(2)}`, 360, y + 4);
         doc
           .moveTo(360, y + 8)
           .lineTo(395, y + 8)
@@ -138,32 +145,32 @@ export async function generarBoletaPdf(pedido) {
           .lineWidth(0.5)
           .stroke();
 
-        doc.font('Helvetica-Bold').fontSize(8.5).fillColor(colorSecundario);
-        doc.text(`S/ ${precioFinal.toFixed(2)}`, 360, y + 11);
+        doc.font('Helvetica-Bold').fontSize(8).fillColor(colorSecundario);
+        doc.text(`S/ ${precioFinal.toFixed(2)}`, 360, y + 12);
       } else {
-        doc.font('Helvetica').fontSize(8.5).fillColor(colorTexto);
-        doc.text(`S/ ${precioOriginal.toFixed(2)}`, 360, y + 6);
+        doc.font('Helvetica').fontSize(8).fillColor(colorTexto);
+        doc.text(`S/ ${precioOriginal.toFixed(2)}`, 360, y + 8);
       }
 
-      // Subtotal
-      doc.font('Helvetica').fontSize(8.5).fillColor(colorTexto);
-      doc.text(`S/ ${subtotal}`, 455, y + 6, { width: 90, align: 'right' });
+      // Subtotal Item
+      doc.font('Helvetica-Bold').fontSize(8).fillColor(colorTexto);
+      doc.text(`S/ ${subtotal}`, 455, y + 8, { width: 85, align: 'right' });
 
-      y += 22;
+      y += 24;
 
-      // Salto de página
-      if (y > 700) {
+      // Salto de página seguro
+      if (y > 680) {
         doc.addPage();
-        y = 40;
+        y = 45;
       }
     });
 
-    // === LÍNEA SEPARADORA ANTES DE TOTALES ===
+    // === LÍNEA DE CIERRE DE TABLA ===
     doc
-      .moveTo(350, y + 5)
-      .lineTo(555, y + 5)
+      .moveTo(45, y)
+      .lineTo(550, y)
       .strokeColor(colorDetalles)
-      .lineWidth(0.6)
+      .lineWidth(0.5)
       .stroke();
 
     const totalsY = y + 15;
@@ -173,49 +180,60 @@ export async function generarBoletaPdf(pedido) {
     const sinIgv  = baseIGV / 1.18;
     const igv     = baseIGV - sinIgv;
 
-    doc.font('Helvetica').fontSize(8.5).fillColor(colorTexto);
+    doc.font('Helvetica').fontSize(8).fillColor(colorTexto);
 
     // Subtotal sin IGV
-    doc.text('Subtotal:', 360, totalsY, { width: 90 });
-    doc.text(`S/ ${sinIgv.toFixed(2)}`, 455, totalsY, { width: 100, align: 'right' });
+    doc.text('Subtotal Neto:', 350, totalsY, { width: 100 });
+    doc.font('Helvetica').text(`S/ ${sinIgv.toFixed(2)}`, 455, totalsY, { width: 95, align: 'right' });
 
     // IGV (18%)
-    doc.text('IGV (18%):', 360, totalsY + 14, { width: 90 });
-    doc.text(`S/ ${igv.toFixed(2)}`, 455, totalsY + 14, { width: 100, align: 'right' });
+    doc.font('Helvetica').text('IGV (18%):', 350, totalsY + 14, { width: 100 });
+    doc.text(`S/ ${igv.toFixed(2)}`, 455, totalsY + 14, { width: 95, align: 'right' });
 
-    // Descuentos (si aplica)
+    // Descuentos
     let offsetDescuento = 0;
     if (Number(pedido.descuentos) > 0) {
       offsetDescuento = 14;
-      doc.font('Helvetica').fillColor(colorSecundario);
-      doc.text('Beneficio / Descuento:', 360, totalsY + 28, { width: 90 });
-      doc.text(`- S/ ${Number(pedido.descuentos).toFixed(2)}`, 455, totalsY + 28, { width: 100, align: 'right' });
-      doc.font('Helvetica').fillColor(colorTexto);
+      doc.font('Helvetica-Bold').fillColor(colorSecundario);
+      doc.text('Descuento Especial:', 350, totalsY + 28, { width: 100 });
+      doc.text(`- S/ ${Number(pedido.descuentos).toFixed(2)}`, 455, totalsY + 28, { width: 95, align: 'right' });
     }
 
     // Costo de envío
     const envioY = totalsY + 28 + offsetDescuento;
-    doc.text('Costo de Envío:', 360, envioY, { width: 90 });
-    doc.text(`S/ ${Number(pedido.costoEnvio).toFixed(2)}`, 455, envioY, { width: 100, align: 'right' });
+    doc.font('Helvetica').fillColor(colorTexto);
+    doc.text('Costo de Envío:', 350, envioY, { width: 100 });
+    doc.text(`S/ ${Number(pedido.costoEnvio).toFixed(2)}`, 455, envioY, { width: 95, align: 'right' });
 
-    // === TOTAL FINAL ===
-    const totalBoxY = envioY + 17;
-    doc.rect(350, totalBoxY, 205, 26).fill(colorPrincipal);
-    doc.font('Helvetica-Bold').fontSize(10).fillColor('#FDFBF7');
-    doc.text('TOTAL:', 365, totalBoxY + 8, { characterSpacing: 0.5 });
-    doc.text(`S/ ${Number(pedido.total).toFixed(2)}`, 455, totalBoxY + 8, { width: 90, align: 'right' });
+    // === TOTAL FINAL (Contenedor minimalista elegante) ===
+    const totalBoxY = envioY + 18;
+    
+    doc.rect(340, totalBoxY, 210, 24).fill(colorPrincipal);
+    doc.font('Helvetica-Bold').fontSize(9).fillColor('#FDFBF7');
+    doc.text('TOTAL A PAGAR:', 355, totalBoxY + 8, { characterSpacing: 0.5 });
+    doc.text(`S/ ${Number(pedido.total).toFixed(2)}`, 455, totalBoxY + 8, { width: 85, align: 'right' });
 
     // === PIE DE PÁGINA ===
+    const footerY = 755;
+    
+    doc
+      .moveTo(45, footerY - 5)
+      .lineTo(550, footerY - 5)
+      .strokeColor(colorFondoFila)
+      .lineWidth(0.5)
+      .stroke();
+
     doc.font('Helvetica').fontSize(7.5).fillColor(colorDetalles);
     doc.text(
       'Av. Aviación 5095, Tienda 78-79, Surco — Lima, Perú',
-      40,
-      765,
-      { width: 515, align: 'center', characterSpacing: 0.2 }
+      45,
+      footerY,
+      { width: 505, align: 'center', characterSpacing: 0.3 }
     );
-    doc.font('Helvetica').fontSize(8).fillColor(colorSecundario);
-    doc.text('Agradecemos tu preferencia por la esencia de nuestra sastrería.', 40, 780, {
-      width: 515,
+    
+    doc.font('Helvetica-Oblique').fontSize(8).fillColor(colorSecundario);
+    doc.text('Gracias por elegir la exclusividad y delicadeza de nuestra sastrería.', 45, footerY + 12, {
+      width: 505,
       align: 'center',
     });
 
